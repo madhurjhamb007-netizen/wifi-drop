@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070c17" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Wi-Fi Drop lets you send files between this computer and your phone over local Wi-Fi.">
+  <title>Wi-Fi Drop</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- Lock screen. Visible by default so it also works before app.js runs. -->
+  <section id="lock-screen" class="lock" aria-labelledby="lock-title">
+    <form id="unlock-form" class="lock-card" action="/" method="get" autocomplete="off">
+      <div class="brand brand--lg">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brand-gradient-lock" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#14b8a6"/>
+              <stop offset="1" stop-color="#6366f1"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="13" fill="url(#brand-gradient-lock)"/>
+          <g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round">
+            <path d="M11.9 17.9a17 17 0 0 1 24.2 0" opacity=".55"/>
+            <path d="M16.9 23.1a10 10 0 0 1 14.2 0" opacity=".8"/>
+            <path d="M24 26.2v11.2M19.4 33l4.6 4.6 4.6-4.6"/>
+          </g>
+          <circle cx="24" cy="29.6" r="2.2" fill="#fff"/>
+        </svg>
+        <span class="brand-name">Wi-Fi Drop</span>
+      </div>
+
+      <h1 id="lock-title">Unlock this session</h1>
+      <p class="lock-lede">Scan the QR code in the Wi-Fi Drop terminal with your phone, or type the access token printed there.</p>
+
+      <label class="field-label" for="token-input">Access token</label>
+      <input class="token-input" id="token-input" name="token" type="text" placeholder="Paste your token"
+             autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus required>
+      <p class="form-error" id="lock-error" role="alert" hidden></p>
+
+      <button class="btn btn-primary btn-block" id="unlock-btn" type="submit">Unlock</button>
+      <p class="lock-foot">Transfers stay on your local network. Plain HTTP &mdash; trusted networks only.</p>
+    </form>
+  </section>
+
+  <!-- Main interface, revealed by app.js once the session is authenticated. -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark brand-mark--sm" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brand-gradient-app" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#14b8a6"/>
+              <stop offset="1" stop-color="#6366f1"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="13" fill="url(#brand-gradient-app)"/>
+          <g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round">
+            <path d="M11.9 17.9a17 17 0 0 1 24.2 0" opacity=".55"/>
+            <path d="M16.9 23.1a10 10 0 0 1 14.2 0" opacity=".8"/>
+            <path d="M24 26.2v11.2M19.4 33l4.6 4.6 4.6-4.6"/>
+          </g>
+          <circle cx="24" cy="29.6" r="2.2" fill="#fff"/>
+        </svg>
+        <span class="brand-name">Wi-Fi Drop</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="status" id="conn-status" data-state="connecting" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="conn-label">Connecting&hellip;</span>
+        </span>
+        <button class="icon-btn" id="lock-btn" type="button" aria-label="Lock session" title="Lock session">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="5" y="10.5" width="14" height="10" rx="2.5"/>
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="card" aria-labelledby="upload-title">
+        <div class="card-head">
+          <h2 id="upload-title">Send to computer</h2>
+          <span class="hint" id="limit-hint"></span>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/>
+              <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>
+            </svg>
+          </div>
+          <p class="dropzone-title">Drop files here</p>
+          <p class="dropzone-text">or choose files from your device</p>
+          <button class="btn btn-primary" id="choose-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Choose files</span>
+          </button>
+          <input id="file-input" type="file" multiple hidden>
+        </div>
+
+        <div class="upload-head" id="upload-head" hidden>
+          <h3>Uploads</h3>
+          <button class="link-btn" id="clear-uploads-btn" type="button">Clear finished</button>
+        </div>
+        <ul class="upload-list" id="upload-list" aria-live="polite"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="files-title">
+        <div class="card-head">
+          <div class="card-head-text">
+            <h2 id="files-title">On this computer</h2>
+            <p class="hint" id="files-meta">Loading&hellip;</p>
+          </div>
+          <button class="btn btn-ghost" id="refresh-btn" type="button">
+            <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/>
+              <path d="M4 4v4h4"/>
+              <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/>
+              <path d="M20 20v-4h-4"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        <div class="files-loading" id="files-loading" hidden aria-hidden="true">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+        <ul class="file-list" id="file-list"></ul>
+        <div class="empty" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.2h8A1.5 1.5 0 0 1 20.5 9.7v8.8A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z"/>
+            </svg>
+          </div>
+          <p class="empty-title">Nothing here yet</p>
+          <p class="empty-text">Files you send from this device will appear here. Files copied into the shared folder on the computer show up after a refresh.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>Files travel directly between your devices on this Wi-Fi network. No cloud, no accounts, no internet.</p>
+        <p class="footer-note">Plain HTTP &middot; for trusted local networks only</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
